@@ -1,8 +1,9 @@
-const CACHE_NAME = 'tabata-pro-v2.1';
+﻿const CACHE_NAME = 'tabata-pro-v2.4';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './gemini-help-widget.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -55,7 +55,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       height: 100%;
-      overflow: hidden;
+      overflow-x: clip;
     }
 
     #app {
@@ -2674,6 +2674,101 @@
   renderWorkoutLists();
   syncBuilderUI();
   initSettingsUI();
+</script>
+<script defer src="./gemini-help-widget.js"></script>
+<script>
+  (function () {
+    function bootGeminiHelpWidget() {
+      if (!window.GeminiHelpWidget) return;
+      window.GeminiHelpWidget.init({
+        appName: "Tabata Pro",
+        appSubtitle: "Intervalles, Pyramides & Multi-Blocs",
+        mode: "client",
+        manual: {
+          summary: "Chronomètre d'intervalles PWA 100 % hors-ligne : minuteur rapide, 15 modèles prédéfinis (Tabata, Rønnestad 30/15, kBox4 Flywheel, Hypoxie, POWERbreathe, Pyramides, 4×4) et créateur avancé 3 modes.",
+          sections: [
+            {
+              icon: "⚡",
+              title: "Démarrage rapide (Séances)",
+              items: [
+                "Ajustez Effort, Repos et Séries dans le Minuteur Rapide puis cliquez sur « Lancer maintenant ».",
+                "Ou choisissez parmi les 15 modèles prédéfinis et vos séances personnalisées enregistrées."
+              ]
+            },
+            {
+              icon: "🛠️",
+              title: "Créateur avancé (3 modes)",
+              items: [
+                "Tabata Classique : Préparation, Effort, Repos, Séries, Cycles, Repos inter-cycles et Retour au calme.",
+                "Rampe / Pyramide : incréments Effort/Repos (+/-), mode Pyramide Aller-Retour et sommet doublé.",
+                "Multi-Blocs : combinez librement Blocs Intervalles et Pauses / Blocs Simples avec aperçu temps réel."
+              ]
+            },
+            {
+              icon: "⏱️",
+              title: "Lecteur plein écran",
+              items: [
+                "Jauge circulaire SVG haute précision, carte « À suivre » et barre de progression globale.",
+                "Boutons Précédent, Pause/Reprendre et Suivant.",
+                "Verrouillage tactile (cadenas) : maintenez 0,8 s ou double-tapez pour déverrouiller."
+              ]
+            },
+            {
+              icon: "🔊",
+              title: "Réglages & Sauvegarde",
+              items: [
+                "Audio Web Audio, décompte 3-2-1, annonces vocales en français, vibrations et Wake Lock écran.",
+                "Export / Import JSON des séances personnalisées (tabata-pro-backup-AAAA-MM-JJ.json)."
+              ]
+            }
+          ],
+          quickQuestions: [
+            "Comment créer une pyramide avec sommet doublé ?",
+            "Comment déverrouiller l'écran pendant une séance ?",
+            "Comment sauvegarder ou transférer mes séances ?"
+          ]
+        },
+        quickActions: [
+          "Suggérer une séance HIIT adaptée",
+          "Expliquer le protocole Rønnestad 30/15",
+          "Calculer la durée de mon minuteur rapide"
+        ],
+        systemPrompt: "Tu es l'assistant d'entraînement de Tabata Pro. Tu aides l'utilisateur à configurer ses séances (Tabata, Rønnestad 30/15, kBox4 Flywheel, Hypoxie, RMT POWERbreathe, Pyramides, Multi-Blocs) et à utiliser l'application.",
+        getContext: function () {
+          try {
+            var activeTabEl = document.querySelector(".nav-btn.active");
+            var activeTab = activeTabEl ? activeTabEl.getAttribute("data-tab") : "home";
+            var ctx = {
+              ongletActif: activeTab,
+              minuteurRapide: typeof quickState !== "undefined" ? quickState : null,
+              reglages: typeof settings !== "undefined" ? settings : null,
+              nbSeancesPerso: typeof customWorkouts !== "undefined" ? customWorkouts.length : 0,
+              seancesPerso: typeof customWorkouts !== "undefined"
+                ? customWorkouts.slice(0, 10).map(function (w) { return w.name + " (" + w.mode + ")"; })
+                : [],
+              lecteurActif: typeof playerState !== "undefined" && playerState.active
+                ? {
+                    seance: playerState.workout ? playerState.workout.name : "",
+                    etape: (playerState.stepIndex + 1) + "/" + (playerState.steps ? playerState.steps.length : 0),
+                    enPause: !!playerState.paused
+                  }
+                : false
+            };
+            return JSON.stringify(ctx);
+          } catch (_e) {
+            return "";
+          }
+        }
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootGeminiHelpWidget, { once: true });
+    } else if (window.GeminiHelpWidget) {
+      bootGeminiHelpWidget();
+    } else {
+      window.addEventListener("load", bootGeminiHelpWidget, { once: true });
+    }
+  })();
 </script>
 </body>
 </html>
